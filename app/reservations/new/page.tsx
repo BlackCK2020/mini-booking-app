@@ -26,6 +26,7 @@ export default function NewReservationPage() {
     endTime: "",
   });
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<{ startAt: string; endAt: string }[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export default function NewReservationPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setSuggestions([]);
     setSubmitting(true);
 
     const res = await fetch("/api/reservations", {
@@ -66,6 +68,7 @@ export default function NewReservationPage() {
     } else {
       const data = await res.json();
       setError(data.error ?? "Something went wrong.");
+      setSuggestions(data.suggestions ?? []);
     }
   }
 
@@ -139,7 +142,25 @@ export default function NewReservationPage() {
           />
         </Field>
 
-        {error && <ErrorBox message={error} />}
+        {error && (
+          <div>
+            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              {error}
+            </p>
+            {suggestions.length > 0 && (
+              <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
+                <p className="font-medium text-amber-800 mb-1.5">Suggested alternatives</p>
+                <ul className="space-y-1 text-amber-700">
+                  {suggestions.map((s, i) => (
+                    <li key={i}>
+                      {fmtSuggestion(s.startAt)} → {fmtSuggestion(s.endAt)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="flex gap-3 pt-2">
           <button
@@ -161,10 +182,12 @@ export default function NewReservationPage() {
   );
 }
 
-function ErrorBox({ message }: { message: string }) {
-  return (
-    <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
-      {message}
-    </p>
-  );
+function fmtSuggestion(iso: string) {
+  return new Date(iso).toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }

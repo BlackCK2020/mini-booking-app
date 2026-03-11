@@ -16,6 +16,7 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
   const router = useRouter();
   const [form, setForm] = useState(defaults);
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<{ startAt: string; endAt: string }[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   function set(field: keyof Defaults, value: string) {
@@ -25,6 +26,7 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setSuggestions([]);
     setSubmitting(true);
 
     const res = await fetch(`/api/reservations/${id}`, {
@@ -46,6 +48,7 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
     } else {
       const data = await res.json();
       setError(data.error ?? "Something went wrong.");
+      setSuggestions(data.suggestions ?? []);
     }
   }
 
@@ -92,9 +95,23 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
       </Field>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-          {error}
-        </p>
+        <div>
+          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+            {error}
+          </p>
+          {suggestions.length > 0 && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
+              <p className="font-medium text-amber-800 mb-1.5">Suggested alternatives</p>
+              <ul className="space-y-1 text-amber-700">
+                {suggestions.map((s, i) => (
+                  <li key={i}>
+                    {fmtSuggestion(s.startAt)} → {fmtSuggestion(s.endAt)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       )}
 
       <div className="flex gap-3 pt-2">
@@ -116,3 +133,12 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
   );
 }
 
+function fmtSuggestion(iso: string) {
+  return new Date(iso).toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}

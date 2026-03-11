@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getReservation, updateReservation } from "@/lib/reservations";
+import {
+  getReservation,
+  updateReservation,
+  ReservationConflictError,
+  suggestAlternatives,
+} from "@/lib/reservations";
 import { apiError, handleError } from "@/lib/api";
 
 export async function GET(
@@ -20,8 +25,10 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Resolved outside try so `id` is available in the conflict catch block
+  const { id } = await params;
+
   try {
-    const { id } = await params;
     const body = await req.json();
     const { title, bookedBy, startTime, endTime } = body;
 
@@ -34,6 +41,18 @@ export async function PATCH(
 
     return NextResponse.json(reservation);
   } catch (err) {
+    if (err instanceof ReservationConflictError) {
+      const suggestions = await suggestAlternatives(
+        err.resourceId,
+        err.startTime,
+        err.endTime,
+        id // exclude self — same slot is being edited away
+      );
+      return NextResponse.json(
+        { error: err.message, code: "CONFLICT", suggestions },
+        { status: 409 }
+      );
+    }
     return handleError(err);
   }
 }

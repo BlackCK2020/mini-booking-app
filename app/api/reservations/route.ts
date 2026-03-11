@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createReservation, getReservations } from "@/lib/reservations";
+import {
+  createReservation,
+  getReservations,
+  ReservationConflictError,
+  suggestAlternatives,
+} from "@/lib/reservations";
 import { apiError, handleError } from "@/lib/api";
 
 export async function GET(req: NextRequest) {
@@ -34,6 +39,17 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(reservation, { status: 201 });
   } catch (err) {
+    if (err instanceof ReservationConflictError) {
+      const suggestions = await suggestAlternatives(
+        err.resourceId,
+        err.startTime,
+        err.endTime
+      );
+      return NextResponse.json(
+        { error: err.message, code: "CONFLICT", suggestions },
+        { status: 409 }
+      );
+    }
     return handleError(err);
   }
 }
