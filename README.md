@@ -19,7 +19,7 @@ This application supports reservation management for shared resources (e.g. meet
 - Cancel a reservation (soft cancel)
 - Prevent overlapping active reservations on the same resource
 
-### Goal of the take-home
+### Main Goal of the Task
 The main goal was to prioritize:
 - correct reservation business rules
 - conflict management
