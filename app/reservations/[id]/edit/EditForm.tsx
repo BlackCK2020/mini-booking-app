@@ -50,7 +50,7 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-white border rounded p-6">
+    <form onSubmit={handleSubmit} className="space-y-5 bg-white rounded-xl border border-gray-200 shadow-sm p-8">
       <Field label="Title">
         <input
           required
@@ -92,7 +92,7 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
       </Field>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
           {error}
         </p>
       )}
@@ -101,13 +101,13 @@ export default function EditForm({ id, defaults }: { id: string; defaults: Defau
         <button
           type="submit"
           disabled={submitting}
-          className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+          className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
         >
           {submitting ? "Saving…" : "Save changes"}
         </button>
         <Link
           href={`/reservations/${id}`}
-          className="px-4 py-2 text-sm border rounded hover:bg-gray-50"
+          className="px-5 py-2.5 text-sm font-medium border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
         >
           Cancel
         </Link>

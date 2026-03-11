@@ -70,15 +70,18 @@ export default function NewReservationPage() {
   }
 
   return (
-    <main className="max-w-lg mx-auto p-6">
-      <div className="mb-6">
-        <Link href="/" className="text-sm text-gray-500 hover:underline">
+    <main className="max-w-xl mx-auto px-6 py-8">
+      <div className="mb-8">
+        <Link
+          href="/"
+          className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
+        >
           ← Back
         </Link>
-        <h1 className="text-2xl font-bold mt-2">New Reservation</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mt-3">New Reservation</h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 bg-white border rounded p-6">
+      <form onSubmit={handleSubmit} className="space-y-5 bg-white rounded-xl border border-gray-200 shadow-sm p-8">
         <Field label="Resource">
           <select
             required
@@ -142,13 +145,13 @@ export default function NewReservationPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+            className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
           >
             {submitting ? "Booking…" : "Book"}
           </button>
           <Link
             href="/"
-            className="px-4 py-2 text-sm border rounded hover:bg-gray-50"
+            className="px-5 py-2.5 text-sm font-medium border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
           >
             Cancel
           </Link>
